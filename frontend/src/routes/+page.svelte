@@ -3,23 +3,17 @@
 	import {
 		AlertTriangle,
 		CheckCircle2,
-		Clock,
 		CloudRain,
-		Droplets,
-		Leaf,
 		Radio,
 		RefreshCw,
 		ShieldAlert,
 		ShieldCheck,
-		Sun,
-		Thermometer,
-		Wifi,
 		WifiOff
 	} from 'lucide-svelte';
 	import { Alert, AlertDescription, AlertTitle } from '$lib/components/ui/alert';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
-	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
+	import { Card, CardContent } from '$lib/components/ui/card';
 	import {
 		loadDashboardSnapshot,
 		loadLocalReadingsHistory,
@@ -89,20 +83,33 @@
 
 	let recentHistoryDesc = $derived([...history].reverse().slice(0, 12));
 
-	let heroClasses = $derived(
-		evaluation.level === 'RIESGO_ALTO'
-			? 'border-[#9a2a1e] bg-red-50 text-red-950'
-			: evaluation.level === 'PRECAUCION'
-				? 'border-amber-600 bg-amber-50 text-amber-950'
-				: 'border-emerald-700 bg-emerald-50 text-emerald-950'
-	);
+	let isConnectedLive = $derived(isOnline && !usingCachedFallback);
 
-	let heroIconBox = $derived(
+	// Único punto focal con color semántico (emerald / amber / rose)
+	let heroAccent = $derived(
 		evaluation.level === 'RIESGO_ALTO'
-			? 'bg-[#b91c1c] text-white'
+			? {
+					card: 'border-rose-200',
+					iconWrap: 'bg-rose-600 text-white',
+					badge: 'bg-rose-50 text-rose-700 border-rose-200',
+					title: 'text-rose-950',
+					badgeText: 'Riesgo alto'
+				}
 			: evaluation.level === 'PRECAUCION'
-				? 'bg-amber-500 text-stone-950'
-				: 'bg-emerald-700 text-white'
+				? {
+						card: 'border-amber-200',
+						iconWrap: 'bg-amber-500 text-white',
+						badge: 'bg-amber-50 text-amber-800 border-amber-200',
+						title: 'text-amber-950',
+						badgeText: 'Precaución'
+					}
+				: {
+						card: 'border-emerald-200',
+						iconWrap: 'bg-emerald-600 text-white',
+						badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+						title: 'text-emerald-950',
+						badgeText: 'Favorable'
+					}
 	);
 
 	async function fetchWithTimeout(url: string, init: RequestInit = {}): Promise<Response> {
@@ -175,7 +182,7 @@
 			usingCachedFallback = true;
 			await restoreFromIndexedDb();
 			statusNotice =
-				'No se pudo contactar al servidor en 4 s; mostrando última copia guardada en este dispositivo.';
+				'No se pudo contactar al servidor en 4 s; mostrando la última copia guardada en este dispositivo.';
 		} finally {
 			nowMs = Date.now();
 			isLoading = false;
@@ -235,425 +242,375 @@
 	});
 </script>
 
-<!-- Diseño principal: Estructura Bento Agro (Opción A) + Identidad Tierra & Cacao (Opción C) -->
-<div class="min-h-screen flex flex-col bg-[#f7f2ea] text-stone-950">
-	<!-- Cabecera institucional en cacao oscuro de alto contraste -->
-	<header class="bg-[#3d2314] text-[#fdf8f0] border-b-4 border-amber-500 px-3 sm:px-6 py-3.5 shadow-sm">
-		<div class="max-w-5xl mx-auto flex items-center justify-between gap-2.5">
-			<div class="flex items-center gap-2.5 min-w-0">
-				<div
-					class="size-10 rounded-xl bg-amber-500 text-[#3d2314] flex items-center justify-center shrink-0 shadow-xs"
-				>
-					<Sun class="size-6" />
-				</div>
-				<div class="min-w-0">
-					<p class="text-[11px] font-bold uppercase tracking-wider text-amber-300 truncate">
-						San Martín, Perú · Secado de Cacao
-					</p>
-					<h1 class="text-lg sm:text-xl font-black tracking-tight leading-tight truncate">
-						CacaoSecado San Martín
-					</h1>
-				</div>
+<div class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+	<!-- Header limpio y compacto sobre blanco -->
+	<header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5">
+		<div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+			<div class="min-w-0">
+				<h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-900 truncate">
+					CacaoSecado San Martín
+				</h1>
+				<p class="text-xs text-slate-500 truncate">Tarapoto · Monitoreo de secado</p>
 			</div>
 
 			<Badge
-				variant={isOnline && !usingCachedFallback ? 'success' : 'warning'}
-				class="shrink-0 px-2.5 sm:px-3 py-1 font-extrabold uppercase tracking-wide border-2 {isOnline &&
-				!usingCachedFallback
-					? 'bg-emerald-400 text-stone-950 border-white'
-					: 'bg-amber-300 text-stone-950 border-white'}"
+				variant="outline"
+				class="shrink-0 gap-1.5 font-medium {isConnectedLive
+					? 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
+					: 'border-amber-200 bg-amber-50/80 text-amber-800'}"
 			>
-				{#if isOnline && !usingCachedFallback}
-					<Wifi class="size-3.5" />
-					En línea
-				{:else}
-					<WifiOff class="size-3.5" />
-					Sin conexión
-				{/if}
+				<span
+					class="size-2 rounded-full {isConnectedLive ? 'bg-emerald-500' : 'bg-amber-500'}"
+					aria-hidden="true"
+				></span>
+				{isConnectedLive ? 'En línea' : 'Sin conexión'}
 			</Badge>
 		</div>
 	</header>
 
-	<main class="flex-1 px-3 sm:px-6 py-4">
-		<div class="max-w-5xl mx-auto space-y-4">
-			<!-- Banner superior de estado (3 estados claros: Verde / Ámbar / Rojo > 45 min) -->
+	<main class="flex-1 px-4 sm:px-6 py-5">
+		<div class="max-w-4xl mx-auto space-y-5">
+			<!-- Estado de vigencia y conectividad -->
 			<section aria-live="polite" class="space-y-2">
 				{#if bannerState === 'stale'}
-					<Alert variant="destructive" class="border-2 border-[#7f1d1d] bg-[#b91c1c] text-white shadow-sm">
-						<AlertTriangle class="size-5 shrink-0 mt-0.5 text-amber-200" />
-						<div class="space-y-1">
-							<AlertTitle class="text-white font-extrabold">
+					<Alert variant="destructive" class="border-rose-200 bg-rose-50 text-rose-900">
+						<AlertTriangle class="size-4 shrink-0 mt-0.5 text-rose-600" />
+						<div class="space-y-0.5">
+							<AlertTitle class="text-rose-950 font-semibold">
 								{STALE_WARNING_TEXT}
 							</AlertTitle>
-							<AlertDescription class="text-red-100 text-xs sm:text-sm font-semibold">
-								Antigüedad de lectura local: {freshness.humanAge} (supera los {STALE_THRESHOLD_MINUTES}
+							<AlertDescription class="text-xs text-rose-800">
+								Última captura local: {freshness.humanAge} (supera los {STALE_THRESHOLD_MINUTES}
 								min).
-								{#if !isOnline || usingCachedFallback}
-									Modo sin conexión activo.
+								{#if !isConnectedLive}
+									Sin conexión activa.
 								{/if}
 							</AlertDescription>
 						</div>
 					</Alert>
 				{:else if bannerState === 'offline_fresh'}
-					<Alert variant="warning" class="border-2 border-amber-800 bg-amber-200 text-stone-950 shadow-xs">
-						<WifiOff class="size-5 shrink-0 mt-0.5 text-amber-900" />
-						<div>
-							<AlertTitle class="font-extrabold">
-								Sin conexión — Mostrando última lectura guardada vigente ({freshness.humanAge})
+					<Alert variant="warning" class="border-amber-200 bg-amber-50 text-amber-950">
+						<WifiOff class="size-4 shrink-0 mt-0.5 text-amber-700" />
+						<div class="space-y-0.5">
+							<AlertTitle class="font-semibold text-amber-950">
+								Sin conexión · Última lectura guardada vigente ({freshness.humanAge})
 							</AlertTitle>
-							<AlertDescription class="text-stone-900 text-xs font-semibold">
-								Copia local en IndexedDB: {formatDateTime(savedAt)}.
+							<AlertDescription class="text-xs text-amber-800">
+								Respaldo en IndexedDB: {formatDateTime(savedAt)}
 							</AlertDescription>
 						</div>
 					</Alert>
 				{:else if bannerState === 'online_fresh'}
-					<Alert variant="success" class="border-2 border-emerald-800 bg-emerald-100 text-emerald-950 shadow-xs">
-						<CheckCircle2 class="size-5 shrink-0 mt-0.5 text-emerald-800" />
-						<div>
-							<AlertTitle class="font-extrabold">
-								En línea — Dato local vigente ({freshness.humanAge})
-							</AlertTitle>
-							<AlertDescription class="text-emerald-900 text-xs font-semibold">
-								Sincronizado y respaldado localmente: {formatDateTime(savedAt)}.
-							</AlertDescription>
-						</div>
-					</Alert>
+					<div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
+						<span class="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+							<CheckCircle2 class="size-3.5" />
+							Dato local vigente ({freshness.humanAge})
+						</span>
+						<span class="tabular-nums">Actualizado: {formatDateTime(savedAt)}</span>
+					</div>
 				{:else}
-					<Alert class="border-2 border-stone-300 bg-[#fffdf9] text-stone-950">
-						<Clock class="size-5 shrink-0 mt-0.5 text-stone-700" />
-						<div>
-							<AlertTitle class="font-extrabold">
-								{isLoading
-									? 'Cargando última información del tendal...'
-									: 'Aún no hay lecturas guardadas en el dispositivo ni en el servidor.'}
-							</AlertTitle>
-						</div>
-					</Alert>
+					<div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
+						{isLoading
+							? 'Cargando información del tendal...'
+							: 'Aún no hay lecturas guardadas en el dispositivo ni en el servidor.'}
+					</div>
 				{/if}
 
 				{#if statusNotice}
-					<p
-						class="rounded-xl border border-stone-300 bg-[#fffdf9] px-3.5 py-2 text-xs font-semibold text-stone-800"
-					>
+					<p class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-600">
 						{statusNotice}
 					</p>
 				{/if}
 			</section>
 
-			<!-- TARJETA PROTAGONISTA SUPERIOR (Opción A): Semáforo Orientativo del Tendal -->
-			<Card class="border-2 shadow-sm {heroClasses}">
-				<CardContent class="p-4 sm:p-5">
-					<div class="flex flex-col md:flex-row md:items-center gap-4">
-						<div class="flex items-center gap-3.5">
+			<!-- Semáforo Protagonista (único punto focal con color semántico fuerte) -->
+			<Card class="rounded-2xl border bg-white shadow-none {heroAccent.card}">
+				<CardContent class="p-5 sm:p-6 space-y-5">
+					<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+						<div class="flex items-start gap-3.5">
 							<div
-								class="size-14 sm:size-16 rounded-2xl flex items-center justify-center shrink-0 shadow-xs {heroIconBox}"
+								class="size-12 sm:size-14 rounded-2xl flex items-center justify-center shrink-0 {heroAccent.iconWrap}"
 							>
 								{#if evaluation.level === 'RIESGO_ALTO'}
-									<ShieldAlert class="size-8 sm:size-9" />
+									<ShieldAlert class="size-6 sm:size-7" />
 								{:else if evaluation.level === 'PRECAUCION'}
-									<AlertTriangle class="size-8 sm:size-9" />
+									<AlertTriangle class="size-6 sm:size-7" />
 								{:else}
-									<ShieldCheck class="size-8 sm:size-9" />
+									<ShieldCheck class="size-6 sm:size-7" />
 								{/if}
 							</div>
-							<div>
-								<p class="text-[11px] font-extrabold uppercase tracking-wider opacity-85">
-									Semáforo Orientativo del Tendal
-								</p>
-								<p class="text-2xl sm:text-3xl font-black tracking-tight leading-none mt-1">
-									{levelLabel(evaluation.level)}
-								</p>
-							</div>
-						</div>
 
-						<!-- Botones táctiles grandes (min-h-12) -->
-						<div class="md:ml-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full md:w-auto">
-							<Button
-								size="lg"
-								class="min-h-12 w-full bg-[#3d2314] hover:bg-[#52301c] text-[#fdf8f0] font-extrabold shadow-xs"
-								onclick={() => void loadDashboard()}
-								disabled={isLoading}
-							>
-								<RefreshCw class="size-4 {isLoading ? 'animate-spin' : ''}" />
-								{isLoading ? 'Actualizando...' : 'Actualizar ahora'}
-							</Button>
-							<Button
-								size="lg"
-								variant="outline"
-								class="min-h-12 w-full border-2 border-[#3d2314] bg-[#fffdf9] text-[#3d2314] hover:bg-amber-50 font-extrabold"
-								onclick={() => void handleRefreshForecast()}
-								disabled={isRefreshingForecast || !isOnline}
-							>
-								<CloudRain class="size-4" />
-								{isRefreshingForecast ? 'Consultando...' : 'Refrescar pronóstico'}
-							</Button>
+							<div class="space-y-1.5">
+								<div class="flex flex-wrap items-center gap-2">
+									<h2 class="text-2xl sm:text-3xl font-bold tracking-tight {heroAccent.title}">
+										{levelLabel(evaluation.level)}
+									</h2>
+									<Badge variant="outline" class="font-medium {heroAccent.badge}">
+										{heroAccent.badgeText}
+									</Badge>
+								</div>
+
+								<ul class="space-y-1 text-sm text-slate-700 leading-relaxed">
+									{#each evaluation.reasons as reason}
+										<li class="flex items-start gap-2">
+											<span class="mt-2 size-1.5 rounded-full bg-slate-400 shrink-0"></span>
+											<span>{reason}</span>
+										</li>
+									{/each}
+								</ul>
+							</div>
 						</div>
 					</div>
 
-					<!-- Motivos explicables (reglas deterministas sin caja negra) -->
-					<div class="mt-4 rounded-xl border border-stone-300/90 bg-[#fffdf9]/95 p-3.5">
-						<p class="text-[11px] font-extrabold uppercase tracking-wider text-stone-700">
-							Motivos explicables (reglas deterministas)
-						</p>
-						<ul class="mt-2 space-y-1.5 text-sm font-bold text-stone-950 list-disc pl-5">
-							{#each evaluation.reasons as reason}
-								<li>{reason}</li>
-							{/each}
-						</ul>
+					<!-- Botones sobrios con altura cómoda (min-h-11) -->
+					<div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+						<Button
+							variant="default"
+							class="min-h-11 sm:px-5 bg-slate-900 hover:bg-slate-800 text-white"
+							onclick={() => void loadDashboard()}
+							disabled={isLoading}
+						>
+							<RefreshCw class="size-4 {isLoading ? 'animate-spin' : ''}" />
+							{isLoading ? 'Actualizando...' : 'Actualizar ahora'}
+						</Button>
+						<Button
+							variant="outline"
+							class="min-h-11 sm:px-5 border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+							onclick={() => void handleRefreshForecast()}
+							disabled={isRefreshingForecast || !isOnline}
+						>
+							<CloudRain class="size-4 text-slate-600" />
+							{isRefreshingForecast ? 'Consultando Open-Meteo...' : 'Refrescar pronóstico'}
+						</Button>
 					</div>
 				</CardContent>
 			</Card>
 
-			<!-- GRILLA BENTO 2 COLUMNAS: 1. Observación Local (Verde Bosque) vs 2. Pronóstico Externo (Terracota) -->
+			<!-- Dos tarjetas limpias estrictamente separadas: Observación Local vs Pronóstico Externo -->
 			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-				<!-- TARJETA 1: OBSERVACIÓN LOCAL DEL TENDAL (NODO IoT) -->
+				<!-- 1. Observación Local del Tendal -->
 				<Card
 					aria-labelledby="card-local-title"
-					class="border-2 border-emerald-900 bg-[#fffdf9] overflow-hidden shadow-sm"
+					class="rounded-2xl border border-slate-200 bg-white shadow-none"
 				>
-					<div
-						class="bg-emerald-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2"
-					>
-						<div class="flex items-center gap-2 min-w-0">
-							<Leaf class="size-4 text-emerald-300 shrink-0" />
-							<h2 id="card-local-title" class="text-sm sm:text-base font-extrabold tracking-wide truncate">
-								1. Observación Local del Tendal
-							</h2>
+					<CardContent class="p-5 space-y-5">
+						<div class="flex items-center justify-between gap-2">
+							<div class="flex items-center gap-2 min-w-0">
+								<Radio class="size-4 text-emerald-600 shrink-0" />
+								<h2 id="card-local-title" class="text-sm font-semibold text-slate-900 truncate">
+									1. Observación Local del Tendal
+								</h2>
+							</div>
+							<Badge
+								variant="outline"
+								class="border-emerald-200 bg-emerald-50/70 text-emerald-700 font-medium"
+							>
+								Nodo IoT Local
+							</Badge>
 						</div>
-						<Badge class="bg-emerald-200 text-emerald-950 border-0 font-extrabold text-[11px]">
-							Origen: Nodo IoT Local
-						</Badge>
-					</div>
 
-					<CardContent class="p-4 space-y-3">
 						{#if observation}
 							{#if freshness.isStale}
-								<Alert variant="destructive" class="p-3 border-2 border-[#9a2a1e] bg-red-100">
-									<AlertTriangle class="size-4 shrink-0 mt-0.5 text-[#9a2a1e]" />
-									<AlertDescription class="text-xs font-extrabold text-[#7f1d1d]">
-										DATO ANTIGUO ({freshness.humanAge}): Esta medición supera los {STALE_THRESHOLD_MINUTES}
-										min. No asumir como lectura actual.
-									</AlertDescription>
-								</Alert>
+								<p
+									class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800"
+								>
+									Dato antiguo ({freshness.humanAge}): supera los {STALE_THRESHOLD_MINUTES} min.
+								</p>
 							{/if}
 
-							<div class="grid grid-cols-2 gap-2.5">
-								<div class="rounded-xl border border-stone-300 bg-[#f7f2ea] p-3">
-									<div class="flex items-center gap-1.5 text-xs font-extrabold text-stone-700">
-										<Thermometer class="size-3.5 text-[#b45309]" />
-										Temperatura
-									</div>
-									<p class="mt-1.5 text-2xl sm:text-3xl font-black text-stone-950 tabular-nums">
-										{formatNumber(observation.temperature_c, 1)}<span class="text-base font-bold">
+							<div class="grid grid-cols-3 divide-x divide-slate-100">
+								<div class="pr-3">
+									<p class="text-xs text-slate-500">Temperatura</p>
+									<p class="mt-1 text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900">
+										{formatNumber(observation.temperature_c, 1)}<span
+											class="text-sm font-normal text-slate-500"
+										>
 											°C</span
 										>
 									</p>
 								</div>
 
-								<div class="rounded-xl border border-stone-300 bg-[#f7f2ea] p-3">
-									<div class="flex items-center gap-1.5 text-xs font-extrabold text-stone-700">
-										<Droplets class="size-3.5 text-emerald-800" />
-										Humedad
-									</div>
-									<p class="mt-1.5 text-2xl sm:text-3xl font-black text-stone-950 tabular-nums">
-										{formatNumber(observation.humidity_pct, 1)}<span class="text-base font-bold">
+								<div class="px-3">
+									<p class="text-xs text-slate-500">Humedad</p>
+									<p class="mt-1 text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900">
+										{formatNumber(observation.humidity_pct, 1)}<span
+											class="text-sm font-normal text-slate-500"
+										>
 											%</span
 										>
 									</p>
 								</div>
 
-								<div
-									class="col-span-2 rounded-xl border border-stone-300 bg-[#f7f2ea] p-3 flex flex-wrap items-center justify-between gap-2"
-								>
-									<div>
-										<div class="flex items-center gap-1.5 text-xs font-extrabold text-stone-700">
-											<CloudRain class="size-3.5 text-[#9a2a1e]" />
-											Lluvia observada en tendal
-										</div>
-										<p class="mt-1 text-2xl font-black text-stone-950 tabular-nums">
-											{formatNumber(observation.rain_mm, 2)}
-											<span class="text-base font-bold">mm</span>
-										</p>
-									</div>
-									<Badge variant="outline" class="border-stone-400 bg-white font-mono text-[11px] font-bold">
-										{observation.rain_tips} tips · {observation.sync_mode}
-									</Badge>
+								<div class="pl-3">
+									<p class="text-xs text-slate-500">Lluvia</p>
+									<p class="mt-1 text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900">
+										{formatNumber(observation.rain_mm, 1)}<span
+											class="text-sm font-normal text-slate-500"
+										>
+											mm</span
+										>
+									</p>
+									<p class="mt-0.5 text-[11px] text-slate-400 tabular-nums">
+										{observation.rain_tips} tips
+									</p>
 								</div>
 							</div>
 
-							<!-- Trazabilidad obligatoria de la observación local -->
-							<div
-								class="rounded-xl border border-stone-300 bg-stone-100 px-3 py-2.5 text-xs font-semibold text-stone-900 space-y-1"
-							>
-								<p class="flex items-center gap-1.5">
-									<Radio class="size-3.5 text-emerald-800 shrink-0" />
-									<span>
-										<span class="font-extrabold">Origen:</span> Nodo IoT Local ·
-										<span class="font-mono font-bold">{observation.node_id}</span>
-										{#if observation.lot_code}
-											· Lote <span class="font-mono font-bold">{observation.lot_code}</span>
-										{/if}
-									</span>
-								</p>
+							<div class="border-t border-slate-100 pt-3.5 text-xs text-slate-500 space-y-1">
 								<p>
-									<span class="font-extrabold">Capturado:</span>
-									{formatDateTime(observation.captured_at)} ({freshness.humanAge})
+									<span class="font-medium text-slate-700">Origen:</span> Nodo IoT Local ·
+									{observation.node_id}
+									{#if observation.lot_code}
+										· {observation.lot_code}
+									{/if}
 								</p>
-								<p class="text-[11px] text-stone-700">
-									Estado sensor: <span class="font-mono font-bold">{observation.sensor_status}</span>
+								<p class="tabular-nums">
+									<span class="font-medium text-slate-700">Capturado:</span>
+									{formatDateTime(observation.captured_at)} ({freshness.humanAge}) ·
+									{observation.sync_mode}
 								</p>
 							</div>
 						{:else}
-							<p class="text-sm font-bold text-stone-800">
+							<p class="text-sm text-slate-500 py-2">
 								Sin lectura local del Nodo IoT disponible todavía.
 							</p>
 						{/if}
 					</CardContent>
 				</Card>
 
-				<!-- TARJETA 2: PRONÓSTICO EXTERNO (OPEN-METEO) — TERRACOTA Y SEPARADA -->
+				<!-- 2. Pronóstico Externo (2 h) -->
 				<Card
 					aria-labelledby="card-forecast-title"
-					class="border-2 border-[#7c2d12] bg-[#fffdf9] overflow-hidden shadow-sm"
+					class="rounded-2xl border border-slate-200 bg-white shadow-none"
 				>
-					<div
-						class="bg-[#7c2d12] text-[#fdf8f0] px-4 py-3 flex flex-wrap items-center justify-between gap-2"
-					>
-						<div class="min-w-0">
-							<h2
-								id="card-forecast-title"
-								class="text-sm sm:text-base font-extrabold tracking-wide flex items-center gap-2"
+					<CardContent class="p-5 space-y-5">
+						<div class="flex items-center justify-between gap-2">
+							<div class="flex items-center gap-2 min-w-0">
+								<CloudRain class="size-4 text-sky-600 shrink-0" />
+								<h2 id="card-forecast-title" class="text-sm font-semibold text-slate-900 truncate">
+									2. Pronóstico Externo (2 h)
+								</h2>
+							</div>
+							<Badge
+								variant="outline"
+								class="border-sky-200 bg-sky-50/70 text-sky-700 font-medium"
 							>
-								<CloudRain class="size-4 text-amber-300 shrink-0" />
-								<span class="truncate">2. Pronóstico Externo (2 h)</span>
-							</h2>
-							<p class="text-[10px] font-bold uppercase tracking-wider text-amber-200">
-								Fuente remota independiente del sensor local
-							</p>
+								Open-Meteo
+							</Badge>
 						</div>
-						<Badge class="bg-amber-200 text-stone-950 border-0 font-extrabold text-[11px]">
-							Origen: Open-Meteo
-						</Badge>
-					</div>
 
-					<CardContent class="p-4 space-y-3">
 						{#if forecast}
-							<div class="grid grid-cols-2 gap-2.5">
-								<div class="rounded-xl border border-amber-300 bg-amber-50 p-3">
-									<p class="text-xs font-extrabold text-amber-950">Prob. de lluvia</p>
-									<p class="mt-1.5 text-2xl sm:text-3xl font-black text-[#7c2d12] tabular-nums">
-										{forecast.precip_prob_pct ?? '—'}<span class="text-base font-bold"> %</span>
+							<div class="grid grid-cols-3 divide-x divide-slate-100">
+								<div class="pr-3">
+									<p class="text-xs text-slate-500">Prob. lluvia</p>
+									<p class="mt-1 text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900">
+										{forecast.precip_prob_pct ?? '—'}<span
+											class="text-sm font-normal text-slate-500"
+										>
+											%</span
+										>
 									</p>
 								</div>
 
-								<div class="rounded-xl border border-amber-300 bg-amber-50 p-3">
-									<p class="text-xs font-extrabold text-amber-950">Lluvia prevista</p>
-									<p class="mt-1.5 text-2xl sm:text-3xl font-black text-[#7c2d12] tabular-nums">
-										{formatNumber(forecast.precip_expected_mm, 2)}<span class="text-base font-bold">
+								<div class="px-3">
+									<p class="text-xs text-slate-500">Prevista</p>
+									<p class="mt-1 text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900">
+										{formatNumber(forecast.precip_expected_mm, 1)}<span
+											class="text-sm font-normal text-slate-500"
+										>
 											mm</span
 										>
 									</p>
 								</div>
 
-								<div
-									class="col-span-2 rounded-xl border border-amber-200 bg-[#faf5ec] px-3 py-2.5 flex items-center justify-between gap-2"
-								>
-									<span class="text-xs font-extrabold uppercase text-stone-700">Categoría</span>
-									<Badge variant="warning" class="font-extrabold">
+								<div class="pl-3">
+									<p class="text-xs text-slate-500">Condición</p>
+									<p class="mt-2 text-sm font-semibold text-slate-900 leading-snug">
 										{formatForecastCategory(forecast.forecast_category)}
-									</Badge>
+									</p>
 								</div>
 							</div>
 
-							<!-- Trazabilidad obligatoria del pronóstico externo -->
-							<div
-								class="rounded-xl border border-amber-200 bg-[#faf5ec] px-3 py-2.5 text-xs font-semibold text-stone-900 space-y-1"
-							>
+							<div class="border-t border-slate-100 pt-3.5 text-xs text-slate-500 space-y-1">
 								<p>
-									<span class="font-extrabold">Origen:</span>
+									<span class="font-medium text-slate-700">Origen:</span>
 									{forecast.source_name} ({forecast.location_name || 'Tarapoto, San Martín'})
 								</p>
-								<p>
-									<span class="font-extrabold">Emitido:</span>
-									{formatDateTime(forecast.issued_at)}
-								</p>
-								<p>
-									<span class="font-extrabold">Vigencia:</span> hasta
+								<p class="tabular-nums">
+									<span class="font-medium text-slate-700">Emitido:</span>
+									{formatDateTime(forecast.issued_at)} ·
+									<span class="font-medium text-slate-700">Vigencia:</span>
 									{formatDateTime(forecast.valid_until)}
 								</p>
 							</div>
 						{:else}
-							<Alert class="border-2 border-dashed border-amber-700 bg-amber-50">
-								<CloudRain class="size-4 shrink-0 mt-0.5 text-[#7c2d12]" />
-								<AlertDescription class="font-bold text-stone-900">
-									{#if !isOnline || usingCachedFallback}
-										Pronóstico no disponible sin conexión
-									{:else}
-										Sin pronóstico externo vigente. Usa «Refrescar pronóstico» para consultar
-										Open-Meteo (Tarapoto, San Martín).
-									{/if}
-								</AlertDescription>
-							</Alert>
+							<p class="text-sm text-slate-500 py-2">
+								{#if !isConnectedLive}
+									Pronóstico no disponible sin conexión
+								{:else}
+									Sin pronóstico externo vigente. Usa «Refrescar pronóstico» para consultar
+									Open-Meteo.
+								{/if}
+							</p>
 						{/if}
 					</CardContent>
 				</Card>
 			</div>
 
-			<!-- HISTORIAL RECIENTE: Grilla compacta de 2 columnas (incluso en móvil 360px) -->
-			<Card class="border-2 border-stone-300 bg-[#fffdf9] shadow-xs">
-				<CardHeader class="p-4 pb-3 border-b border-stone-200">
+			<!-- Historial Reciente en grilla limpia de 2 columnas -->
+			<Card class="rounded-2xl border border-slate-200 bg-white shadow-none">
+				<CardContent class="p-5 space-y-4">
 					<div class="flex items-center justify-between gap-2">
-						<CardTitle class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-[#3d2314]">
-							Historial Reciente (Nodo IoT Local)
-						</CardTitle>
-						<Badge variant="outline" class="border-stone-400 text-stone-800 font-bold">
+						<div>
+							<h2 class="text-sm font-semibold text-slate-900">Historial reciente</h2>
+							<p class="text-xs text-slate-500">Lecturas del Nodo IoT Local</p>
+						</div>
+						<span class="text-xs font-medium text-slate-500 tabular-nums">
 							{recentHistoryDesc.length} registros
-						</Badge>
+						</span>
 					</div>
-				</CardHeader>
-				<CardContent class="p-3 sm:p-4">
+
 					{#if recentHistoryDesc.length > 0}
-						<div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+						<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
 							{#each recentHistoryDesc as item (item.reading_uuid)}
 								{@const itemFresh = computeDataFreshness(
 									item.captured_at,
 									nowMs,
 									STALE_THRESHOLD_MINUTES
 								)}
+								{@const isOnlineSync = item.sync_mode === 'ONLINE'}
 								<div
-									class="rounded-xl border border-stone-300 bg-[#f7f2ea] p-2.5 sm:p-3 flex flex-col justify-between gap-1.5 min-w-0"
+									class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 flex flex-col justify-between gap-2 min-w-0"
 								>
 									<div class="flex items-center justify-between gap-1">
-										<span class="text-[11px] font-mono font-extrabold text-stone-800 truncate">
+										<span class="text-[11px] font-medium text-slate-500 tabular-nums truncate">
 											{formatShortTime(item.captured_at)}
 										</span>
-										{#if itemFresh.isStale}
-											<Badge variant="destructive" class="px-1.5 py-0 text-[9px] font-extrabold">
-												Antiguo
-											</Badge>
-										{/if}
+										<Badge
+											variant="outline"
+											class="px-1.5 py-0 text-[10px] font-medium {isOnlineSync
+												? 'border-emerald-200 bg-white text-emerald-700'
+												: 'border-slate-200 bg-white text-slate-600'}"
+										>
+											{isOnlineSync ? 'Online' : 'Offline'}
+										</Badge>
 									</div>
 
-									<p class="text-xs sm:text-sm font-black text-stone-950 tabular-nums leading-snug">
-										{formatNumber(item.temperature_c, 1)}°C · {formatNumber(item.humidity_pct, 1)}%
+									<p class="text-sm font-semibold text-slate-900 tabular-nums">
+										{formatNumber(item.temperature_c, 1)} °C · {formatNumber(item.humidity_pct, 1)} %
 									</p>
 
-									<div class="flex items-center justify-between gap-1 pt-0.5 border-t border-stone-200">
-										<span class="text-[11px] font-bold text-stone-700 tabular-nums">
-											{formatNumber(item.rain_mm, 1)} mm
-										</span>
-										<Badge
-											variant={item.sync_mode === 'ONLINE' ? 'success' : 'warning'}
-											class="px-1.5 py-0 text-[9px] font-mono font-bold"
-										>
-											{item.sync_mode === 'OFFLINE_BATCH' ? 'OFFLINE' : item.sync_mode}
-										</Badge>
+									<div class="flex items-center justify-between gap-1 text-[11px] text-slate-500 tabular-nums">
+										<span>Lluvia: {formatNumber(item.rain_mm, 1)} mm</span>
+										{#if itemFresh.isStale}
+											<span class="font-medium text-rose-600">Antiguo</span>
+										{/if}
 									</div>
 								</div>
 							{/each}
 						</div>
 					{:else}
-						<p class="text-sm font-semibold text-stone-700">
+						<p class="text-sm text-slate-500">
 							Sin historial local registrado en este dispositivo todavía.
 						</p>
 					{/if}
@@ -662,13 +619,10 @@
 		</div>
 	</main>
 
-	<!-- Salvaguarda ética permanente en identidad cacao oscuro (SIEMPRE visible) -->
-	<footer class="mt-6 border-t-4 border-amber-500 bg-[#2b170c] text-[#fdf8f0] px-4 py-4">
-		<div class="max-w-5xl mx-auto">
-			<p class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-				Salvaguarda ética y alcance del sistema
-			</p>
-			<p class="mt-1 text-xs sm:text-sm font-semibold leading-relaxed text-stone-200">
+	<!-- Aviso ético permanente y discreto -->
+	<footer class="mt-4 border-t border-slate-200 bg-slate-50 px-4 sm:px-6 py-4">
+		<div class="max-w-4xl mx-auto">
+			<p class="text-xs text-slate-500 leading-relaxed">
 				{ETHICAL_FOOTER_TEXT}
 			</p>
 		</div>

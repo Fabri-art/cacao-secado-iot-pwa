@@ -39,7 +39,8 @@ export function formatNumber(value: number | null | undefined, digits = 1): stri
 
 export function formatForecastCategory(category: string | null | undefined): string {
 	if (!category) return 'Sin categoría';
-	return category.replaceAll('_', ' ');
+	const normalized = category.replaceAll('_', ' ').toLowerCase();
+	return normalized.charAt(0).toUpperCase() + normalized.slice(1);
 }
 
 export function levelLabel(level: DryingLevel): string {
