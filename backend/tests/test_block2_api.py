@@ -330,7 +330,12 @@ def test_dashboard_strict_separation_and_chronological_history(
 
 
 def test_cors_headers_for_frontend_dev_and_preview_origins() -> None:
-    for origin in ("http://localhost:5173", "http://localhost:4173"):
+    for origin in (
+        "http://localhost:5173",
+        "http://localhost:4173",
+        "https://cacao-secado-iot-pwa.amplifyapp.com",
+        "https://p3jvd5k3ks--cacao-secado-iot-pwa.amplify.app",
+    ):
         resp = client.options(
             "/api/v1/dashboard",
             headers={
@@ -340,6 +345,15 @@ def test_cors_headers_for_frontend_dev_and_preview_origins() -> None:
         )
         assert resp.status_code == 200
         assert resp.headers.get("access-control-allow-origin") == origin
+
+    blocked = client.options(
+        "/api/v1/dashboard",
+        headers={
+            "Origin": "https://unauthorized.example.com",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert blocked.headers.get("access-control-allow-origin") is None
 
 
 def test_observation_stale_detection_over_45_minutes() -> None:
