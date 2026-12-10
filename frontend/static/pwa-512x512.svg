@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CacaoSecado San Martín">
+  <rect width="512" height="512" rx="96" fill="#003366"/>
+  <circle cx="364" cy="144" r="64" fill="#fbbf24"/>
+  <path d="M256 110 C154 154 122 282 180 384 C208 426 304 426 332 384 C390 282 358 154 256 110 Z" fill="#b45309" stroke="#f8fafc" stroke-width="16"/>
+  <path d="M256 138 L256 396 M198 228 Q256 260 314 228 M192 314 Q256 346 320 314" stroke="#fef3c7" stroke-width="14" fill="none" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,28 @@
+# Environment
+.env
+backend/.env
+frontend/.env
+
+# Python
+__pycache__/
+*.pyc
+*.py[cod]
+*$py.class
+backend/.venv/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+frontend/node_modules/
+node_modules/
+frontend/.svelte-kit/
+frontend/build/
+
+# Simulator local SD queue
+simulator/sd_queue.jsonl
+
+# OS / IDE
+.DS_Store
+Thumbs.db
