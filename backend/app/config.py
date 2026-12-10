@@ -33,6 +33,12 @@ def _build_database_url() -> str:
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
+    raw_cors = os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://localhost:4173,https://cacao-secado-iot-pwa.amplifyapp.com",
+    )
+    cors_list = [origin.strip().rstrip("/") for origin in raw_cors.split(",") if origin.strip()]
+
     return Settings(
         app_env=os.getenv("APP_ENV", "development"),
         database_url=_build_database_url(),
@@ -43,4 +49,5 @@ def get_settings() -> Settings:
             "OPEN_METEO_LOCATION_NAME", "Tarapoto, San Martín, Perú"
         ),
         open_meteo_timezone=os.getenv("OPEN_METEO_TIMEZONE", "America/Lima"),
+        cors_origins=cors_list,
     )
