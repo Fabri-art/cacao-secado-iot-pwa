@@ -13,7 +13,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "dexie": "^4.0.11"
+    "clsx": "^2.1.1",
+    "dexie": "^4.0.11",
+    "lucide-svelte": "^1.0.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwind-variants": "^4.1.0"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.8",
@@ -21,6 +25,7 @@
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
     "@tailwindcss/vite": "^4.1.0",
     "@vite-pwa/sveltekit": "^1.1.0",
+    "shadcn-svelte": "^1.8.2",
     "svelte": "^5.25.0",
     "svelte-check": "^4.1.5",
     "tailwindcss": "^4.1.0",
