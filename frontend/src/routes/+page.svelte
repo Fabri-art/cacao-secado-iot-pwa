@@ -1,15 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import {
-		AlertTriangle,
-		CheckCircle2,
-		CloudRain,
-		Radio,
-		RefreshCw,
-		ShieldAlert,
-		ShieldCheck,
-		WifiOff
-	} from 'lucide-svelte';
+	import CircleCheck from 'lucide-svelte/icons/circle-check';
+	import CloudRain from 'lucide-svelte/icons/cloud-rain';
+	import Radio from 'lucide-svelte/icons/radio';
+	import RefreshCw from 'lucide-svelte/icons/refresh-cw';
+	import ShieldAlert from 'lucide-svelte/icons/shield-alert';
+	import ShieldCheck from 'lucide-svelte/icons/shield-check';
+	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
+	import WifiOff from 'lucide-svelte/icons/wifi-off';
 	import { Alert, AlertDescription, AlertTitle } from '$lib/components/ui/alert';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
@@ -274,7 +272,7 @@
 			<section aria-live="polite" class="space-y-2">
 				{#if bannerState === 'stale'}
 					<Alert variant="destructive" class="border-rose-200 bg-rose-50 text-rose-900">
-						<AlertTriangle class="size-4 shrink-0 mt-0.5 text-rose-600" />
+						<TriangleAlert class="size-4 shrink-0 mt-0.5 text-rose-600" />
 						<div class="space-y-0.5">
 							<AlertTitle class="text-rose-950 font-semibold">
 								{STALE_WARNING_TEXT}
@@ -303,7 +301,7 @@
 				{:else if bannerState === 'online_fresh'}
 					<div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
 						<span class="inline-flex items-center gap-1.5 font-medium text-emerald-700">
-							<CheckCircle2 class="size-3.5" />
+							<CircleCheck class="size-3.5" />
 							Dato local vigente ({freshness.humanAge})
 						</span>
 						<span class="tabular-nums">Actualizado: {formatDateTime(savedAt)}</span>
@@ -334,7 +332,7 @@
 								{#if evaluation.level === 'RIESGO_ALTO'}
 									<ShieldAlert class="size-6 sm:size-7" />
 								{:else if evaluation.level === 'PRECAUCION'}
-									<AlertTriangle class="size-6 sm:size-7" />
+									<TriangleAlert class="size-6 sm:size-7" />
 								{:else}
 									<ShieldCheck class="size-6 sm:size-7" />
 								{/if}
